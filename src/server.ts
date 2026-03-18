@@ -128,11 +128,20 @@ wss.on('connection', (ws: WebSocket) => {
   ws.on('message', (data: Buffer) => {
     try {
       const msg = JSON.parse(data.toString());
-      // Browser sendPrompt() result — not used server-side but log it
       if (msg.type === 'prompt') {
         process.stderr.write(`[canvas] sendPrompt id=${msg.id}: ${msg.message}\n`);
-        // Resolve pending MCP call if any
         resolvePending(msg.id, msg.message);
+      } else if (msg.type === 'remove' && msg.id) {
+        const idx = history.findIndex(e => e.id === msg.id);
+        if (idx >= 0) {
+          history.splice(idx, 1);
+          // Broadcast removal to all other clients
+          for (const c of clients) {
+            if (c !== ws && c.readyState === WebSocket.OPEN) {
+              c.send(JSON.stringify({ type: 'removed', id: msg.id }));
+            }
+          }
+        }
       }
     } catch {}
   });

@@ -146,6 +146,18 @@ html, body {
 }
 .hi-tag { color: var(--green2); opacity: .7; }
 
+/* Close button on history items */
+.hi-close {
+  position: absolute; top: 6px; right: 6px;
+  width: 20px; height: 20px; border-radius: 4px;
+  border: none; background: transparent; color: var(--text3);
+  font-size: 12px; cursor: pointer; display: flex;
+  align-items: center; justify-content: center;
+  opacity: 0; transition: all .12s;
+}
+.hi:hover .hi-close { opacity: 1; }
+.hi-close:hover { background: var(--dark4); color: var(--red); }
+
 .empty-hist {
   padding: 20px 10px;
   font-family: 'JetBrains Mono', monospace;
@@ -205,6 +217,15 @@ html, body {
   font-size: 9px; font-weight: 500;
   text-transform: uppercase; letter-spacing: .06em;
 }
+
+/* Print button */
+.cb-print {
+  padding: 3px 8px; border-radius: 4px;
+  border: 1px solid var(--line2); background: transparent;
+  color: var(--text3); font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; cursor: pointer; transition: all .12s;
+}
+.cb-print:hover { background: var(--dark3); color: var(--text); }
 
 /* Scan line */
 #scan {
@@ -268,6 +289,17 @@ html, body {
 .t-msg {
   font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--text2); flex:1;
 }
+
+/* ── Print / PDF export ─────────────────────────────────────── */
+@media print {
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  html, body { height: auto; overflow: visible; }
+  #sidebar, #cb, #scan, #toasts, .cb-print { display: none !important; }
+  #app { display: block; }
+  #canvas { background: white; }
+  #ws { padding: 0; overflow: visible; }
+  #root { color: #111; }
+}
 </style>
 </head>
 <body>
@@ -308,6 +340,7 @@ html, body {
         <span id="cb-time"></span>
         <span id="cb-size"></span>
         <span class="cb-badge" id="cb-badge" style="display:none"></span>
+        <button class="cb-print" onclick="window.print()" title="Print / Save as PDF">⎙ Print</button>
       </div>
     </div>
     <div id="ws">
@@ -364,6 +397,7 @@ function renderSidebar() {
 
   histEl.innerHTML = history.map(e => `
     <div class="hi ${e.id === activeId ? 'on' : ''}" onclick="loadById('${e.id}')">
+      <button class="hi-close" onclick="event.stopPropagation(); removeById('${e.id}')" title="Remove">×</button>
       <div class="hi-r1">
         <span class="hi-ic">${typeIcon(e.tag)}</span>
         <span class="hi-name">${e.title}</span>
@@ -457,6 +491,33 @@ function loadById(id) {
   setTimeout(() => { renderWidget(entry, true); scanStop(); }, 120);
 }
 
+function removeById(id) {
+  const idx = history.findIndex(e => e.id === id);
+  if (idx < 0) return;
+  history.splice(idx, 1);
+
+  // Notify server
+  if (ws?.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify({ type: 'remove', id }));
+  }
+
+  // If removed the active widget, show next or placeholder
+  if (activeId === id) {
+    if (history.length) {
+      renderWidget(history[0], true);
+    } else {
+      activeId = null;
+      rootEl.innerHTML = '<div class="ph"><img src="/logo.svg" alt=""></div>';
+      cbTtl.textContent = 'waiting for Claude…';
+      cbTime.textContent = '';
+      cbSize.textContent = '';
+      cbBadge.style.display = 'none';
+    }
+  }
+  renderSidebar();
+  toast('Widget removed', 'info');
+}
+
 // ── Loading scan ──────────────────────────────────────────────
 function scanStart() { scanEl.classList.add('run'); }
 function scanStop()  { scanEl.classList.remove('run'); }
@@ -535,6 +596,24 @@ function connect() {
         scanStop();
         if (!msgs.length) toast(`Rendered: ${entry.title}`, 'ok');
       }, msgs.length * 500 + 80);
+
+    } else if (msg.type === 'removed') {
+      // Another client removed a widget — sync locally
+      const ridx = history.findIndex(e => e.id === msg.id);
+      if (ridx >= 0) {
+        history.splice(ridx, 1);
+        if (activeId === msg.id) {
+          if (history.length) { renderWidget(history[0], true); }
+          else {
+            activeId = null;
+            rootEl.innerHTML = '<div class="ph"><img src="/logo.svg" alt=""></div>';
+            cbTtl.textContent = 'waiting for Claude…';
+            cbTime.textContent = ''; cbSize.textContent = '';
+            cbBadge.style.display = 'none';
+          }
+        }
+        renderSidebar();
+      }
 
     } else if (msg.type === 'hook') {
       const ev2 = msg.event || '';
