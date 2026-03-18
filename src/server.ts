@@ -13,6 +13,10 @@ const PORT       = parseInt(process.env.CANVAS_PORT || '8080', 10);
 const __dirname  = dirname(fileURLToPath(import.meta.url));
 const CANVAS_HTML = readFileSync(join(__dirname, '..', 'public', 'canvas.html'), 'utf8');
 const LOGO_SVG    = readFileSync(join(__dirname, '..', 'assets', 'porthole-logo.svg'), 'utf8');
+const PKG_VERSION = (() => {
+  try { return JSON.parse(readFileSync(join(__dirname, '..', 'package.json'), 'utf8')).version || '0.0.0'; }
+  catch { return '0.0.0'; }
+})();
 
 // ── Widget state ──────────────────────────────────────────────
 interface WidgetEntry {
@@ -123,7 +127,7 @@ wss.on('connection', (ws: WebSocket) => {
   clients.add(ws);
 
   // Send full history on connect so the browser can restore sidebar
-  ws.send(JSON.stringify({ type: 'history', items: history }));
+  ws.send(JSON.stringify({ type: 'history', items: history, version: PKG_VERSION }));
 
   ws.on('message', (data: Buffer) => {
     try {

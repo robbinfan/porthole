@@ -293,12 +293,12 @@ html, body {
 /* ── Print / PDF export ─────────────────────────────────────── */
 @media print {
   * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-  html, body { height: auto; overflow: visible; }
+  html, body { height: auto; overflow: visible; background: white !important; }
   #sidebar, #cb, #scan, #toasts, .cb-print { display: none !important; }
-  #app { display: block; }
-  #canvas { background: white; }
-  #ws { padding: 0; overflow: visible; }
-  #root { color: #111; }
+  #app { display: block; background: white !important; }
+  #canvas { background: white !important; }
+  #ws { padding: 20px; overflow: visible; background: white !important; }
+  #root { color: #111; background: white !important; }
 }
 </style>
 </head>
@@ -321,6 +321,7 @@ html, body {
     <div id="hist">
     </div>
     <div id="sb-foot">
+      <div class="sf-row"><span>version</span><span id="sf-ver">—</span></div>
       <div class="sf-row"><span>port</span><span id="sf-port">:8080</span></div>
       <div class="sf-row"><span>widgets</span><span id="sf-wcount">0</span></div>
       <div class="sf-row"><span>server</span><span id="sf-status">—</span></div>
@@ -568,7 +569,17 @@ function connect() {
     let msg;
     try { msg = JSON.parse(ev.data); } catch { return; }
 
-    if (msg.type === 'widget') {
+    if (msg.type === 'history') {
+      // Restore history from server on connect
+      if (msg.version) document.getElementById('sf-ver').textContent = 'v' + msg.version;
+      if (Array.isArray(msg.items) && msg.items.length) {
+        history.length = 0;
+        msg.items.forEach(e => history.push(e));
+        renderSidebar();
+        if (!activeId) renderWidget(history[0], false);
+      }
+
+    } else if (msg.type === 'widget') {
       const entry = {
         id:          msg.id,
         title:       msg.title || 'widget',
