@@ -1,0 +1,242 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <!-- Dark terminal side gradient -->
+    <radialGradient id="termBg" cx="35%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#1a1a2e"/>
+      <stop offset="100%" stop-color="#0a0a0f"/>
+    </radialGradient>
+
+    <!-- Visualization side gradient -->
+    <radialGradient id="vizBg" cx="65%" cy="40%" r="70%">
+      <stop offset="0%" stop-color="#0d2818"/>
+      <stop offset="100%" stop-color="#091a10"/>
+    </radialGradient>
+
+    <!-- Green glow for accent elements -->
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+
+    <filter id="softglow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+
+    <!-- Clip to inner circle -->
+    <clipPath id="innerCircle">
+      <circle cx="200" cy="200" r="142"/>
+    </clipPath>
+
+    <!-- Clip left half -->
+    <clipPath id="leftHalf">
+      <rect x="58" y="58" width="142" height="284"/>
+    </clipPath>
+
+    <!-- Clip right half -->
+    <clipPath id="rightHalf">
+      <rect x="200" y="58" width="142" height="284"/>
+    </clipPath>
+
+    <!-- Outer ring metallic gradient -->
+    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%"   stop-color="#3a3a4a"/>
+      <stop offset="40%"  stop-color="#2a2a38"/>
+      <stop offset="60%"  stop-color="#1e1e2a"/>
+      <stop offset="100%" stop-color="#2e2e3e"/>
+    </linearGradient>
+
+    <!-- Bolt gradient -->
+    <radialGradient id="boltGrad" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#4a4a5a"/>
+      <stop offset="100%" stop-color="#1a1a28"/>
+    </radialGradient>
+
+    <!-- Bar chart bar gradient -->
+    <linearGradient id="bar1" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#00ff88"/>
+      <stop offset="100%" stop-color="#00aa55" stop-opacity="0.6"/>
+    </linearGradient>
+    <linearGradient id="bar2" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#00ccff"/>
+      <stop offset="100%" stop-color="#0066aa" stop-opacity="0.6"/>
+    </linearGradient>
+    <linearGradient id="bar3" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#aa88ff"/>
+      <stop offset="100%" stop-color="#5533aa" stop-opacity="0.6"/>
+    </linearGradient>
+    <linearGradient id="bar4" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffaa00"/>
+      <stop offset="100%" stop-color="#aa6600" stop-opacity="0.6"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer dark background -->
+  <circle cx="200" cy="200" r="195" fill="#0a0a0f"/>
+
+  <!-- Outer ring frame -->
+  <circle cx="200" cy="200" r="190" fill="none" stroke="url(#ringGrad)" stroke-width="2"/>
+  <circle cx="200" cy="200" r="170" fill="none" stroke="url(#ringGrad)" stroke-width="14"/>
+  <circle cx="200" cy="200" r="163" fill="none" stroke="#111118" stroke-width="2"/>
+
+  <!-- Inner window: dark terminal side (left) -->
+  <g clip-path="url(#innerCircle)">
+    <circle cx="200" cy="200" r="142" fill="url(#termBg)"/>
+  </g>
+
+  <!-- Inner window: viz side (right) — slightly brighter -->
+  <g clip-path="url(#rightHalf)">
+    <circle cx="200" cy="200" r="142" fill="url(#vizBg)"/>
+  </g>
+
+  <!-- Center divider line (the "window frame" split) -->
+  <line x1="200" y1="60" x2="200" y2="340"
+        stroke="#1e2830" stroke-width="3"
+        clip-path="url(#innerCircle)"/>
+  <line x1="200" y1="60" x2="200" y2="340"
+        stroke="#00ff88" stroke-width="0.8" stroke-opacity="0.3"
+        clip-path="url(#innerCircle)"/>
+
+  <!-- ── LEFT SIDE: Terminal content ── -->
+  <g clip-path="url(#innerCircle)" font-family="'JetBrains Mono', 'Courier New', monospace">
+
+    <!-- Terminal lines — dim green monospace text -->
+    <!-- Line 1: prompt -->
+    <text x="72" y="148" font-size="9.5" fill="#00ff88" opacity="0.9" font-weight="500">$</text>
+    <text x="84" y="148" font-size="9.5" fill="#8888a0" opacity="0.7">claude</text>
+
+    <!-- Line 2: command output -->
+    <text x="72" y="162" font-size="8.5" fill="#44445a" opacity="0.8">→ show_widget</text>
+
+    <!-- Line 3: dim output -->
+    <text x="72" y="174" font-size="8" fill="#2a2a3a">analyzing data...</text>
+
+    <!-- Blinking cursor -->
+    <rect x="72" y="188" width="6" height="10" fill="#00ff88" opacity="0.9">
+      <animate attributeName="opacity" values="0.9;0;0.9" dur="1.2s" repeatCount="indefinite"/>
+    </rect>
+
+    <!-- Subtle scan lines overlay -->
+    <rect x="58" y="58" width="142" height="284" fill="none"
+          stroke="#ffffff" stroke-width="0.3" stroke-opacity="0.02"
+          stroke-dasharray="1 3"/>
+
+    <!-- Corner bracket decoration top-left -->
+    <path d="M74 110 L74 100 L88 100" fill="none" stroke="#00ff88" stroke-width="1.2" opacity="0.4"/>
+    <!-- Corner bracket decoration bottom-left -->
+    <path d="M74 290 L74 300 L88 300" fill="none" stroke="#00ff88" stroke-width="1.2" opacity="0.4"/>
+
+    <!-- Horizontal rule -->
+    <line x1="72" y1="215" x2="190" y2="215" stroke="#1e1e2e" stroke-width="0.8"/>
+
+    <!-- More code lines below -->
+    <text x="72" y="230" font-size="7.5" fill="#2a2a44">HNSW params:</text>
+    <text x="72" y="242" font-size="7.5" fill="#3a3a54">max-links: 16</text>
+    <text x="72" y="254" font-size="7.5" fill="#3a3a54">explore: 200</text>
+    <text x="72" y="266" font-size="7.5" fill="#00ff88" opacity="0.5">✓ optimal</text>
+  </g>
+
+  <!-- ── RIGHT SIDE: Visualization content ── -->
+  <g clip-path="url(#innerCircle)">
+
+    <!-- Subtle grid lines -->
+    <line x1="210" y1="100" x2="335" y2="100" stroke="#ffffff" stroke-width="0.4" stroke-opacity="0.05"/>
+    <line x1="210" y1="130" x2="335" y2="130" stroke="#ffffff" stroke-width="0.4" stroke-opacity="0.05"/>
+    <line x1="210" y1="160" x2="335" y2="160" stroke="#ffffff" stroke-width="0.4" stroke-opacity="0.05"/>
+    <line x1="210" y1="190" x2="335" y2="190" stroke="#ffffff" stroke-width="0.4" stroke-opacity="0.05"/>
+    <line x1="210" y1="220" x2="335" y2="220" stroke="#ffffff" stroke-width="0.4" stroke-opacity="0.05"/>
+    <line x1="210" y1="250" x2="335" y2="250" stroke="#ffffff" stroke-width="0.4" stroke-opacity="0.05"/>
+
+    <!-- Bar chart — main visual -->
+    <!-- Bar group 1 -->
+    <rect x="218" y="182" width="18" height="68" rx="2" fill="url(#bar1)" filter="url(#glow)"/>
+    <!-- Bar group 2 -->
+    <rect x="244" y="152" width="18" height="98" rx="2" fill="url(#bar2)" opacity="0.85"/>
+    <!-- Bar group 3 (tallest — highlighted) -->
+    <rect x="270" y="115" width="18" height="135" rx="2" fill="url(#bar1)" filter="url(#softglow)"/>
+    <!-- Bar group 4 -->
+    <rect x="296" y="168" width="18" height="82" rx="2" fill="url(#bar3)" opacity="0.75"/>
+
+    <!-- Baseline -->
+    <line x1="210" y1="250" x2="325" y2="250" stroke="#2a3a2a" stroke-width="1.2"/>
+
+    <!-- Highlight dot on tallest bar -->
+    <circle cx="279" cy="112" r="4" fill="#00ff88" filter="url(#softglow)"/>
+    <circle cx="279" cy="112" r="2.5" fill="#ffffff" opacity="0.9"/>
+
+    <!-- Line chart overlay (trend) -->
+    <polyline
+      points="227,198 253,172 279,128 305,188"
+      fill="none" stroke="#00ff88" stroke-width="1.5"
+      stroke-opacity="0.5" stroke-dasharray="3 2"/>
+
+    <!-- Mini metric cards top-right -->
+    <rect x="210" y="262" width="55" height="24" rx="3"
+          fill="#0d2818" stroke="#1a3824" stroke-width="0.8"/>
+    <text x="218" y="271" font-size="7" fill="#8888a0"
+          font-family="'JetBrains Mono', monospace">build/s</text>
+    <text x="218" y="281" font-size="9" fill="#00ff88"
+          font-family="'JetBrains Mono', monospace" font-weight="500">2058</text>
+
+    <rect x="272" y="262" width="55" height="24" rx="3"
+          fill="#0d1828" stroke="#1a2438" stroke-width="0.8"/>
+    <text x="280" y="271" font-size="7" fill="#8888a0"
+          font-family="'JetBrains Mono', monospace">p99 ms</text>
+    <text x="280" y="281" font-size="9" fill="#00ccff"
+          font-family="'JetBrains Mono', monospace" font-weight="500">43.2</text>
+
+    <!-- Corner bracket decoration top-right -->
+    <path d="M326 110 L336 110 L336 120" fill="none" stroke="#00ff88" stroke-width="1.2" opacity="0.4"/>
+    <!-- Corner bracket decoration bottom-right -->
+    <path d="M326 290 L336 290 L336 280" fill="none" stroke="#00ff88" stroke-width="1.2" opacity="0.4"/>
+  </g>
+
+  <!-- ── Porthole frame bolts ── 8 bolts at compass + diagonal points -->
+  <!-- Top -->
+  <circle cx="200" cy="30" r="8" fill="url(#boltGrad)" stroke="#2a2a3a" stroke-width="1"/>
+  <circle cx="200" cy="30" r="3.5" fill="none" stroke="#3a3a4a" stroke-width="0.8"/>
+  <line x1="198" y1="27.5" x2="202" y2="32.5" stroke="#3a3a4a" stroke-width="0.7"/>
+  <line x1="202" y1="27.5" x2="198" y2="32.5" stroke="#3a3a4a" stroke-width="0.7"/>
+
+  <!-- Bottom -->
+  <circle cx="200" cy="370" r="8" fill="url(#boltGrad)" stroke="#2a2a3a" stroke-width="1"/>
+  <circle cx="200" cy="370" r="3.5" fill="none" stroke="#3a3a4a" stroke-width="0.8"/>
+  <line x1="198" y1="367.5" x2="202" y2="372.5" stroke="#3a3a4a" stroke-width="0.7"/>
+  <line x1="202" y1="367.5" x2="198" y2="372.5" stroke="#3a3a4a" stroke-width="0.7"/>
+
+  <!-- Left -->
+  <circle cx="30" cy="200" r="8" fill="url(#boltGrad)" stroke="#2a2a3a" stroke-width="1"/>
+  <circle cx="30" cy="200" r="3.5" fill="none" stroke="#3a3a4a" stroke-width="0.8"/>
+  <line x1="27.5" y1="198" x2="32.5" y2="202" stroke="#3a3a4a" stroke-width="0.7"/>
+  <line x1="27.5" y1="202" x2="32.5" y2="198" stroke="#3a3a4a" stroke-width="0.7"/>
+
+  <!-- Right -->
+  <circle cx="370" cy="200" r="8" fill="url(#boltGrad)" stroke="#2a2a3a" stroke-width="1"/>
+  <circle cx="370" cy="200" r="3.5" fill="none" stroke="#3a3a4a" stroke-width="0.8"/>
+  <line x1="367.5" y1="198" x2="372.5" y2="202" stroke="#3a3a4a" stroke-width="0.7"/>
+  <line x1="367.5" y1="202" x2="372.5" y2="198" stroke="#3a3a4a" stroke-width="0.7"/>
+
+  <!-- Top-left diagonal -->
+  <circle cx="65" cy="65" r="7" fill="url(#boltGrad)" stroke="#2a2a3a" stroke-width="1"/>
+  <circle cx="65" cy="65" r="3" fill="none" stroke="#3a3a4a" stroke-width="0.8"/>
+
+  <!-- Top-right diagonal -->
+  <circle cx="335" cy="65" r="7" fill="url(#boltGrad)" stroke="#2a2a3a" stroke-width="1"/>
+  <circle cx="335" cy="65" r="3" fill="none" stroke="#3a3a4a" stroke-width="0.8"/>
+
+  <!-- Bottom-left diagonal -->
+  <circle cx="65" cy="335" r="7" fill="url(#boltGrad)" stroke="#2a2a3a" stroke-width="1"/>
+  <circle cx="65" cy="335" r="3" fill="none" stroke="#3a3a4a" stroke-width="0.8"/>
+
+  <!-- Bottom-right diagonal -->
+  <circle cx="335" cy="335" r="7" fill="url(#boltGrad)" stroke="#2a2a3a" stroke-width="1"/>
+  <circle cx="335" cy="335" r="3" fill="none" stroke="#3a3a4a" stroke-width="0.8"/>
+
+  <!-- Inner ring subtle highlight -->
+  <circle cx="200" cy="200" r="142"
+          fill="none" stroke="#ffffff" stroke-width="0.5" stroke-opacity="0.06"/>
+
+  <!-- Outer ring inner edge subtle glow -->
+  <circle cx="200" cy="200" r="163"
+          fill="none" stroke="#00ff88" stroke-width="0.5" stroke-opacity="0.08"/>
+</svg>

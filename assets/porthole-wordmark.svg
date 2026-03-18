@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 120" width="520" height="120">
+  <defs>
+    <radialGradient id="wTermBg" cx="35%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#1a1a2e"/>
+      <stop offset="100%" stop-color="#0a0a0f"/>
+    </radialGradient>
+    <radialGradient id="wVizBg" cx="65%" cy="40%" r="70%">
+      <stop offset="0%" stop-color="#0d2818"/>
+      <stop offset="100%" stop-color="#091a10"/>
+    </radialGradient>
+    <linearGradient id="wRing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%"   stop-color="#3a3a4a"/>
+      <stop offset="50%"  stop-color="#1e1e2a"/>
+      <stop offset="100%" stop-color="#2e2e3e"/>
+    </linearGradient>
+    <radialGradient id="wBolt" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#4a4a5a"/>
+      <stop offset="100%" stop-color="#1a1a28"/>
+    </radialGradient>
+    <linearGradient id="wBar1" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#00ff88"/>
+      <stop offset="100%" stop-color="#00aa55" stop-opacity="0.5"/>
+    </linearGradient>
+    <linearGradient id="wBar2" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#00ccff"/>
+      <stop offset="100%" stop-color="#0066aa" stop-opacity="0.5"/>
+    </linearGradient>
+    <linearGradient id="wBar3" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#aa88ff"/>
+      <stop offset="100%" stop-color="#5533aa" stop-opacity="0.5"/>
+    </linearGradient>
+    <filter id="wGlow">
+      <feGaussianBlur stdDeviation="1.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <clipPath id="wInner">
+      <circle cx="60" cy="60" r="42"/>
+    </clipPath>
+    <clipPath id="wRight">
+      <rect x="60" y="18" width="42" height="84"/>
+    </clipPath>
+    <linearGradient id="nameGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%"   stop-color="#e8e8ec"/>
+      <stop offset="100%" stop-color="#c0c0cc"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="520" height="120" fill="#0a0a0f" rx="12"/>
+
+  <!-- ── Icon (60,60 center, r=42 inner) ── -->
+
+  <!-- Outer ring -->
+  <circle cx="60" cy="60" r="56" fill="#0a0a0f"/>
+  <circle cx="60" cy="60" r="52" fill="url(#wRing)" stroke="none"/>
+  <circle cx="60" cy="60" r="50" fill="#111118"/>
+  <circle cx="60" cy="60" r="48" fill="url(#wRing)" opacity="0.3"/>
+
+  <!-- Inner terminal left -->
+  <g clip-path="url(#wInner)">
+    <circle cx="60" cy="60" r="42" fill="url(#wTermBg)"/>
+  </g>
+  <!-- Inner viz right -->
+  <g clip-path="url(#wRight)">
+    <circle cx="60" cy="60" r="42" fill="url(#wVizBg)"/>
+  </g>
+
+  <!-- Divider -->
+  <line x1="60" y1="19" x2="60" y2="101"
+        stroke="#00ff88" stroke-width="0.6" stroke-opacity="0.25"
+        clip-path="url(#wInner)"/>
+
+  <!-- Terminal side content -->
+  <g clip-path="url(#wInner)" font-family="'JetBrains Mono','Courier New',monospace">
+    <text x="24" y="52" font-size="7.5" fill="#00ff88" opacity="0.8">$_</text>
+    <text x="24" y="63" font-size="6" fill="#44445a">→ widget</text>
+    <rect x="24" y="68" width="5" height="7" fill="#00ff88" opacity="0.7">
+      <animate attributeName="opacity" values="0.7;0;0.7" dur="1.2s" repeatCount="indefinite"/>
+    </rect>
+    <text x="24" y="82" font-size="5.5" fill="#2a2a3a">analyzing...</text>
+    <!-- brackets -->
+    <path d="M22 34 L22 28 L30 28" fill="none" stroke="#00ff88" stroke-width="0.8" opacity="0.35"/>
+    <path d="M22 86 L22 92 L30 92" fill="none" stroke="#00ff88" stroke-width="0.8" opacity="0.35"/>
+  </g>
+
+  <!-- Viz side content -->
+  <g clip-path="url(#wInner)">
+    <!-- Mini bar chart -->
+    <rect x="64"  y="65" width="8" height="28" rx="1" fill="url(#wBar1)" filter="url(#wGlow)"/>
+    <rect x="76"  y="52" width="8" height="41" rx="1" fill="url(#wBar1)" filter="url(#wGlow)"/>
+    <rect x="88"  y="60" width="8" height="33" rx="1" fill="url(#wBar2)" opacity="0.85"/>
+    <!-- baseline -->
+    <line x1="62" y1="93" x2="100" y2="93" stroke="#1a3020" stroke-width="0.8"/>
+    <!-- highlight dot -->
+    <circle cx="80" cy="50" r="2.5" fill="#00ff88" filter="url(#wGlow)"/>
+    <!-- brackets -->
+    <path d="M98 34 L104 34 L104 42" fill="none" stroke="#00ff88" stroke-width="0.8" opacity="0.35"/>
+    <path d="M98 86 L104 86 L104 78" fill="none" stroke="#00ff88" stroke-width="0.8" opacity="0.35"/>
+  </g>
+
+  <!-- Bolts — 4 compass points -->
+  <circle cx="60"  cy="8"  r="4" fill="url(#wBolt)" stroke="#1e1e2a" stroke-width="0.5"/>
+  <circle cx="60"  cy="8"  r="1.6" fill="none" stroke="#2a2a3a" stroke-width="0.5"/>
+  <circle cx="60"  cy="112" r="4" fill="url(#wBolt)" stroke="#1e1e2a" stroke-width="0.5"/>
+  <circle cx="60"  cy="112" r="1.6" fill="none" stroke="#2a2a3a" stroke-width="0.5"/>
+  <circle cx="8"   cy="60" r="4" fill="url(#wBolt)" stroke="#1e1e2a" stroke-width="0.5"/>
+  <circle cx="8"   cy="60" r="1.6" fill="none" stroke="#2a2a3a" stroke-width="0.5"/>
+  <circle cx="112" cy="60" r="4" fill="url(#wBolt)" stroke="#1e1e2a" stroke-width="0.5"/>
+  <circle cx="112" cy="60" r="1.6" fill="none" stroke="#2a2a3a" stroke-width="0.5"/>
+
+  <!-- Inner ring edge -->
+  <circle cx="60" cy="60" r="42" fill="none" stroke="#ffffff" stroke-width="0.4" stroke-opacity="0.07"/>
+  <circle cx="60" cy="60" r="48" fill="none" stroke="#00ff88" stroke-width="0.4" stroke-opacity="0.1"/>
+
+  <!-- ── Wordmark ── -->
+  <!-- "porthole" main name -->
+  <text x="138" y="68"
+        font-family="'SF Pro Display','Helvetica Neue',system-ui,sans-serif"
+        font-size="36" font-weight="300" letter-spacing="-0.5"
+        fill="url(#nameGrad)">porthole</text>
+
+  <!-- Tagline -->
+  <text x="140" y="88"
+        font-family="'JetBrains Mono','Courier New',monospace"
+        font-size="10" font-weight="400" letter-spacing="0.08em"
+        fill="#44445a">mcp generative ui</text>
+
+  <!-- Green accent dot between porthole and tagline area -->
+  <circle cx="130" cy="64" r="3" fill="#00ff88" opacity="0.6"/>
+
+  <!-- Subtle separator line -->
+  <line x1="138" y1="74" x2="138" y2="74" stroke="#2a2a3a" stroke-width="1"/>
+</svg>
