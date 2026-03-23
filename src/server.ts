@@ -44,6 +44,9 @@ function pushWidget(entry: WidgetEntry): void {
 const DATA_DIR      = join(homedir(), '.porthole');
 const HISTORY_FILE  = join(DATA_DIR, 'history.json');
 
+const MAX_AGE_SEC = 2 * 60 * 60; // GC: remove widgets older than 2 hours
+const GC_INTERVAL = 5 * 60 * 1000; // Run GC every 5 minutes
+
 function saveHistory(): void {
   try {
     mkdirSync(DATA_DIR, { recursive: true });
@@ -63,6 +66,30 @@ function loadHistory(): void {
     }
   } catch (err) {
     process.stderr.write(`[canvas-server] load error: ${err}\n`);
+  }
+}
+
+function clearHistory(): void {
+  history.length = 0;
+  try {
+    if (existsSync(HISTORY_FILE)) {
+      writeFileSync(HISTORY_FILE, '[]', 'utf8');
+    }
+  } catch {}
+}
+
+function gcHistory(): void {
+  const now = Math.floor(Date.now() / 1000);
+  const before = history.length;
+  for (let i = history.length - 1; i >= 0; i--) {
+    if (now - history[i].timestamp > MAX_AGE_SEC) {
+      const removed = history.splice(i, 1)[0];
+      broadcast({ type: 'removed', id: removed.id });
+    }
+  }
+  if (history.length < before) {
+    saveHistory();
+    process.stderr.write(`[canvas-server] gc: removed ${before - history.length} expired widgets\n`);
   }
 }
 
@@ -265,6 +292,17 @@ export async function start(): Promise<void> {
   // Load persisted widget history
   loadHistory();
   process.stderr.write(`[canvas-server] loaded ${history.length} widgets from disk\n`);
+
+  // GC timer — clean up expired widgets periodically
+  const gcTimer = setInterval(gcHistory, GC_INTERVAL);
+  gcTimer.unref(); // don't prevent process exit
+
+  // Clean up on shutdown
+  const cleanup = () => {
+    clearHistory();
+    process.stderr.write(`[canvas-server] shutdown — history cleared\n`);
+  };
+  process.on('exit', cleanup);
 
   // HTTP + WebSocket
   await new Promise<void>((resolve) => {
