@@ -293,6 +293,23 @@ html, body {
 /* ── Print / PDF export ─────────────────────────────────────── */
 @media print {
   * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+
+  :root {
+    /* Override widget CSS variables for light theme */
+    --color-bg-primary:     #ffffff !important;
+    --color-bg-secondary:   #f5f5f7 !important;
+    --color-bg-tertiary:    #ebebef !important;
+    --color-text-primary:   #111111 !important;
+    --color-text-secondary: #555555 !important;
+    --color-text-tertiary:  #888888 !important;
+    --color-border:         rgba(0,0,0,0.10) !important;
+    --color-border-strong:  rgba(0,0,0,0.18) !important;
+    --color-accent:         #007744 !important;
+    --color-success:        #007744 !important;
+    --color-warning:        #996600 !important;
+    --color-error:          #cc2244 !important;
+  }
+
   html, body { height: auto; overflow: visible; background: white !important; }
   #sidebar, #cb, #scan, #toasts, .cb-print { display: none !important; }
   #app { display: block; background: white !important; }

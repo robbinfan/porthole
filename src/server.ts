@@ -1,7 +1,8 @@
 import { createServer, IncomingMessage, ServerResponse } from 'http';
-import { readFileSync }  from 'fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
+import { homedir }       from 'os';
 import { WebSocketServer, WebSocket } from 'ws';
 import { McpServer }                  from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport }       from '@modelcontextprotocol/sdk/server/stdio.js';
@@ -36,6 +37,33 @@ function pushWidget(entry: WidgetEntry): void {
   if (idx >= 0) history.splice(idx, 1);
   history.unshift(entry);
   if (history.length > 50) history.pop();
+  saveHistory();
+}
+
+// ── Persistence ───────────────────────────────────────────────
+const DATA_DIR      = join(homedir(), '.porthole');
+const HISTORY_FILE  = join(DATA_DIR, 'history.json');
+
+function saveHistory(): void {
+  try {
+    mkdirSync(DATA_DIR, { recursive: true });
+    writeFileSync(HISTORY_FILE, JSON.stringify(history), 'utf8');
+  } catch (err) {
+    process.stderr.write(`[canvas-server] save error: ${err}\n`);
+  }
+}
+
+function loadHistory(): void {
+  try {
+    if (!existsSync(HISTORY_FILE)) return;
+    const data = JSON.parse(readFileSync(HISTORY_FILE, 'utf8'));
+    if (Array.isArray(data)) {
+      history.length = 0;
+      data.forEach((e: WidgetEntry) => history.push(e));
+    }
+  } catch (err) {
+    process.stderr.write(`[canvas-server] load error: ${err}\n`);
+  }
 }
 
 // ── WebSocket clients ─────────────────────────────────────────
@@ -139,6 +167,7 @@ wss.on('connection', (ws: WebSocket) => {
         const idx = history.findIndex(e => e.id === msg.id);
         if (idx >= 0) {
           history.splice(idx, 1);
+          saveHistory();
           // Broadcast removal to all other clients
           for (const c of clients) {
             if (c !== ws && c.readyState === WebSocket.OPEN) {
@@ -233,6 +262,10 @@ export function createMcpServer(): McpServer {
 
 // ── Start everything ──────────────────────────────────────────
 export async function start(): Promise<void> {
+  // Load persisted widget history
+  loadHistory();
+  process.stderr.write(`[canvas-server] loaded ${history.length} widgets from disk\n`);
+
   // HTTP + WebSocket
   await new Promise<void>((resolve) => {
     httpServer.listen(PORT, '0.0.0.0', () => {
