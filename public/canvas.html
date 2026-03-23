@@ -146,17 +146,23 @@ html, body {
 }
 .hi-tag { color: var(--green2); opacity: .7; }
 
-/* Close button on history items */
-.hi-close {
+/* Close / Export buttons on history items */
+.hi-actions {
   position: absolute; top: 6px; right: 6px;
-  width: 20px; height: 20px; border-radius: 4px;
-  border: none; background: transparent; color: var(--text3);
-  font-size: 12px; cursor: pointer; display: flex;
-  align-items: center; justify-content: center;
+  display: flex; gap: 2px;
   opacity: 0; transition: all .12s;
 }
-.hi:hover .hi-close { opacity: 1; }
-.hi-close:hover { background: var(--dark4); color: var(--red); }
+.hi:hover .hi-actions { opacity: 1; }
+
+.hi-btn {
+  width: 20px; height: 20px; border-radius: 4px;
+  border: none; background: transparent; color: var(--text3);
+  font-size: 11px; cursor: pointer; display: flex;
+  align-items: center; justify-content: center;
+  transition: all .12s;
+}
+.hi-btn.export:hover { background: var(--dark4); color: var(--green2); }
+.hi-btn.close:hover  { background: var(--dark4); color: var(--red); }
 
 .empty-hist {
   padding: 20px 10px;
@@ -358,6 +364,7 @@ html, body {
         <span id="cb-time"></span>
         <span id="cb-size"></span>
         <span class="cb-badge" id="cb-badge" style="display:none"></span>
+        <button class="cb-print" onclick="exportActive()" title="Export as standalone HTML" id="cb-export" style="display:none">⤓ Export</button>
         <button class="cb-print" onclick="window.print()" title="Print / Save as PDF">⎙ Print</button>
       </div>
     </div>
@@ -415,7 +422,10 @@ function renderSidebar() {
 
   histEl.innerHTML = history.map(e => `
     <div class="hi ${e.id === activeId ? 'on' : ''}" onclick="loadById('${e.id}')">
-      <button class="hi-close" onclick="event.stopPropagation(); removeById('${e.id}')" title="Remove">×</button>
+      <div class="hi-actions">
+        <button class="hi-btn export" onclick="event.stopPropagation(); exportById('${e.id}')" title="Export HTML">⤓</button>
+        <button class="hi-btn close" onclick="event.stopPropagation(); removeById('${e.id}')" title="Remove">×</button>
+      </div>
       <div class="hi-r1">
         <span class="hi-ic">${typeIcon(e.tag)}</span>
         <span class="hi-name">${e.title}</span>
@@ -433,6 +443,7 @@ function updateBar(entry) {
   cbTtl.textContent  = entry.title;
   cbTime.textContent = fmt(entry.timestamp);
   cbSize.textContent = `${entry.width} × ${entry.height}`;
+  document.getElementById('cb-export').style.display = '';
   if (entry.tag) {
     cbBadge.textContent = entry.tag;
     cbBadge.style.display = '';
@@ -550,6 +561,91 @@ function toast(msg, type = 'info') {
     el.style.animation = 'tOut .2s ease both';
     setTimeout(() => el.remove(), 220);
   }, 3000);
+}
+
+// ── Export as standalone HTML (artifact) ──────────────────────
+function buildArtifactHTML(entry) {
+  // Extract external script URLs from widget_code
+  const scriptRe = /<script\s+src="([^"]+)"[^>]*><\/script>/gi;
+  let match;
+  const cdnScripts = [];
+  while ((match = scriptRe.exec(entry.widget_code)) !== null) {
+    cdnScripts.push(match[1]);
+  }
+
+  // Remove external script tags from widget_code (we'll put them in <head>)
+  const cleanCode = entry.widget_code.replace(/<script\s+src="[^"]*"[^>]*><\/script>/gi, '');
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${entry.title} — Porthole Export</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --color-bg-primary:     #18181b;
+    --color-bg-secondary:   #222228;
+    --color-bg-tertiary:    #2a2a32;
+    --color-text-primary:   #e8e8ec;
+    --color-text-secondary: #8888a0;
+    --color-text-tertiary:  #44445a;
+    --color-border:         rgba(255,255,255,0.06);
+    --color-border-strong:  rgba(255,255,255,0.10);
+    --color-accent:         #00ff88;
+    --color-success:        #00ff88;
+    --color-warning:        #ffaa00;
+    --color-error:          #ff4466;
+    --space-xs:4px; --space-sm:8px; --space-md:12px;
+    --space-lg:16px; --space-xl:24px;
+    --radius-sm:4px; --radius-md:7px; --radius-lg:10px; --radius-xl:14px;
+    --font-size-xs:10px; --font-size-sm:12px; --font-size-md:14px;
+    --font-size-lg:17px; --font-size-xl:22px; --font-size-2xl:30px;
+    --font-weight-normal:400; --font-weight-medium:500;
+  }
+  html, body {
+    background: var(--color-bg-primary);
+    color: var(--color-text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  body { padding: 24px; }
+  /* sendPrompt stub */
+</style>
+${cdnScripts.map(s => `<script src="${s}"><\/script>`).join('\n')}
+</head>
+<body>
+${cleanCode}
+<script>window.sendPrompt = function() {};<\/script>
+</body>
+</html>`;
+}
+
+function downloadHTML(html, filename) {
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 100);
+}
+
+function exportById(id) {
+  const entry = history.find(e => e.id === id);
+  if (!entry) return;
+  const html = buildArtifactHTML(entry);
+  const slug = entry.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-+$/, '');
+  downloadHTML(html, `${slug}.html`);
+  toast('Exported: ' + entry.title, 'ok');
+}
+
+function exportActive() {
+  if (!activeId) return;
+  exportById(activeId);
 }
 
 // ── WebSocket ─────────────────────────────────────────────────
